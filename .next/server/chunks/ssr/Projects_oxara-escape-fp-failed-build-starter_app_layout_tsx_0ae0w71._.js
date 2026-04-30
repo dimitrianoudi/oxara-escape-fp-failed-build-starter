@@ -1,0 +1,3 @@
+module.exports=[76007,a=>{"use strict";var b=a.i(66503);a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"en",children:(0,b.jsx)("body",{children:a})})},"metadata",0,{title:"Oxara: Escape the FP Failed Build",description:"A low-poly frontend escape room focused on CSS, TypeScript, and Next.js."}])},91611,a=>{a.n(a.i(76007))}];
+
+//# sourceMappingURL=Projects_oxara-escape-fp-failed-build-starter_app_layout_tsx_0ae0w71._.js.map

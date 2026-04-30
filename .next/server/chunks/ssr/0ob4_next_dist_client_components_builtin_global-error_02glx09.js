@@ -1,0 +1,3 @@
+module.exports=[72283,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(21922);a.n(d("[project]/Projects/oxara-escape-fp-failed-build-starter/node_modules/next/dist/client/components/builtin/global-error.js <module evaluation>"))},75745,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(21922);a.n(d("[project]/Projects/oxara-escape-fp-failed-build-starter/node_modules/next/dist/client/components/builtin/global-error.js"))},75535,a=>{"use strict";a.i(72283);var b=a.i(75745);a.n(b)},70569,a=>{a.n(a.i(75535))}];
+
+//# sourceMappingURL=0ob4_next_dist_client_components_builtin_global-error_02glx09.js.map

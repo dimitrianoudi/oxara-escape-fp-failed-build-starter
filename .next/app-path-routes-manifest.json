@@ -1,0 +1,9 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/leaderboard/route": "/api/leaderboard",
+  "/api/presence/route": "/api/presence",
+  "/game/page": "/game",
+  "/leaderboard/page": "/leaderboard",
+  "/page": "/"
+}

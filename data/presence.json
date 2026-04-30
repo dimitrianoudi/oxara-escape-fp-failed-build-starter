@@ -1,0 +1,20 @@
+[
+  {
+    "playerName": "jim",
+    "currentRoom": "final",
+    "solvedIds": [
+      "css",
+      "typescript",
+      "next",
+      "react",
+      "performance"
+    ],
+    "score": 700,
+    "runCompleted": true,
+    "position": {
+      "x": 126.006,
+      "z": -0.377
+    },
+    "lastSeen": "2026-04-30T10:53:17.571Z"
+  }
+]

@@ -1,0 +1,13 @@
+var R=require("../../chunks/ssr/[turbopack]_runtime.js")("server/app/leaderboard/page.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0wj8u0s._.js")
+R.c("server/chunks/ssr/0ob4_next_dist_esm_build_templates_app-page_10x3y1u.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0dbio0-._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0srjvea._.js")
+R.c("server/chunks/ssr/Projects_oxara-escape-fp-failed-build-starter_app_layout_tsx_0ae0w71._.js")
+R.c("server/chunks/ssr/0ob4_next_dist_client_components_0.qt64b._.js")
+R.c("server/chunks/ssr/0ob4_next_dist_client_components_builtin_forbidden_0gr53og.js")
+R.c("server/chunks/ssr/0ob4_next_dist_client_components_builtin_unauthorized_0js-mb6.js")
+R.c("server/chunks/ssr/0ob4_next_dist_client_components_builtin_global-error_02glx09.js")
+R.c("server/chunks/ssr/0my6_-failed-build-starter__next-internal_server_app_leaderboard_page_actions_13frods.js")
+R.m(64346)
+module.exports=R.m(64346).exports

@@ -1,0 +1,13 @@
+{
+  "pages": {
+    "/_app": []
+  },
+  "devFiles": [],
+  "polyfillFiles": [],
+  "lowPriorityFiles": [
+    "static/HEFCektJ-i1kNx9WV0mol/_buildManifest.js",
+    "static/HEFCektJ-i1kNx9WV0mol/_ssgManifest.js",
+    "static/HEFCektJ-i1kNx9WV0mol/_clientMiddlewareManifest.js"
+  ],
+  "rootMainFiles": []
+}
