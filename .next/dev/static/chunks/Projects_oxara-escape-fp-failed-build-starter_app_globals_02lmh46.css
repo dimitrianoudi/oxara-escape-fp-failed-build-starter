@@ -191,6 +191,54 @@ button:disabled, .objective-item:disabled {
   margin-top: 18px;
 }
 
+.player-color-preview, .active-runner-card, .leaderboard-player {
+  align-items: center;
+  gap: 10px;
+  display: inline-flex;
+}
+
+.player-color-preview {
+  border: 1px solid #94a3b82e;
+  border-radius: 999px;
+  justify-self: start;
+  padding: 8px 12px;
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+.player-color-dot {
+  border-radius: 999px;
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.active-runner-card {
+  border: 1px solid #94a3b82e;
+  border-radius: 22px;
+  width: 100%;
+  padding: 12px 14px;
+}
+
+.player-nameplate {
+  color: #f8fafc;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px #020617e6;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background: #020617db;
+  border: 1px solid #94a3b83d;
+  border-radius: 999px;
+  max-width: 180px;
+  padding: 6px 10px;
+  font-size: .78rem;
+  font-weight: 800;
+  line-height: 1;
+  overflow: hidden;
+}
+
 .game-page {
   min-height: 100vh;
   padding: 18px;
@@ -202,10 +250,10 @@ button:disabled, .objective-item:disabled {
 }
 
 .game-shell {
-  grid-template-columns: minmax(0, 2.15fr) minmax(320px, .8fr);
-  gap: 18px;
+  grid-template-columns: 1fr;
   min-height: calc(100vh - 86px);
   display: grid;
+  position: relative;
 }
 
 .canvas-panel {
@@ -252,11 +300,16 @@ button:disabled, .objective-item:disabled {
 }
 
 .hud-panel {
-  border-radius: 32px;
-  grid-template-rows: auto auto 1fr;
-  gap: 18px;
-  padding: 22px;
+  z-index: 8;
+  background: #0a0f1bd1;
+  border-radius: 24px;
+  gap: 12px;
+  width: min(720px, 100% - 36px);
+  padding: 14px;
   display: grid;
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
 }
 
 .hud-section {
@@ -271,14 +324,14 @@ button:disabled, .objective-item:disabled {
 }
 
 .stat-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   display: grid;
 }
 
 .stat-card {
-  gap: 8px;
-  padding: 16px;
+  gap: 6px;
+  padding: 10px 12px;
   display: grid;
 }
 
@@ -628,6 +681,17 @@ button:disabled, .objective-item:disabled {
     grid-template-columns: 1fr;
   }
 
+  .hud-panel {
+    width: calc(100% - 24px);
+    padding: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+
+  .hud-panel .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .canvas-panel {
     min-height: clamp(500px, 100vh - 104px, 980px);
   }
@@ -718,7 +782,7 @@ button:disabled, .objective-item:disabled {
 }
 
 .game-shell {
-  grid-template-columns: minmax(0, 2.45fr) minmax(360px, .9fr);
+  grid-template-columns: 1fr;
 }
 
 .canvas-panel {
