@@ -1,12 +1,12 @@
 [
   {
     "route": "/game",
-    "firstLoadUncompressedJsBytes": 1561213,
+    "firstLoadUncompressedJsBytes": 1558334,
     "firstLoadChunkPaths": [
       ".next/static/chunks/142r333aqp1_w.js",
       ".next/static/chunks/0ox05bo4_8.7t.js",
-      ".next/static/chunks/11lyh_aen_p8j.js",
-      ".next/static/chunks/0p9_ku9vy2l.f.js",
+      ".next/static/chunks/0nsjf7b-5gi8w.js",
+      ".next/static/chunks/0v5vj11c_fuxh.js",
       ".next/static/chunks/0--m2np~utcpb.js",
       ".next/static/chunks/0hwg-hp53bz0b.js",
       ".next/static/chunks/0mu3d7lj.7w0_.js",
@@ -17,11 +17,11 @@
   },
   {
     "route": "/leaderboard",
-    "firstLoadUncompressedJsBytes": 521819,
+    "firstLoadUncompressedJsBytes": 522310,
     "firstLoadChunkPaths": [
       ".next/static/chunks/142r333aqp1_w.js",
       ".next/static/chunks/0ox05bo4_8.7t.js",
-      ".next/static/chunks/0dbvzi.lm~3l5.js",
+      ".next/static/chunks/0~166kflrixrk.js",
       ".next/static/chunks/0--m2np~utcpb.js",
       ".next/static/chunks/0hwg-hp53bz0b.js",
       ".next/static/chunks/0mu3d7lj.7w0_.js",
@@ -32,11 +32,11 @@
   },
   {
     "route": "/",
-    "firstLoadUncompressedJsBytes": 521759,
+    "firstLoadUncompressedJsBytes": 521813,
     "firstLoadChunkPaths": [
       ".next/static/chunks/142r333aqp1_w.js",
       ".next/static/chunks/0ox05bo4_8.7t.js",
-      ".next/static/chunks/15smr0xhfuoz4.js",
+      ".next/static/chunks/0x9datrw6u68c.js",
       ".next/static/chunks/0--m2np~utcpb.js",
       ".next/static/chunks/0hwg-hp53bz0b.js",
       ".next/static/chunks/0mu3d7lj.7w0_.js",

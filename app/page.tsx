@@ -2,45 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useEffect, useState } from 'react';
-
-const FULLSCREEN_INTENT_KEY = 'oxara-prefer-fullscreen';
+import { FormEvent, useState } from 'react';
+import { getPlayerAccent, getPlayerAccentTint } from '@/lib/player-colors';
 
 export default function HomePage() {
   const router = useRouter();
   const [playerName, setPlayerName] = useState('');
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      const nextIsFullscreen = Boolean(document.fullscreenElement);
-      setIsFullscreen(nextIsFullscreen);
-
-      if (!nextIsFullscreen) {
-        window.sessionStorage.removeItem(FULLSCREEN_INTENT_KEY);
-      }
-    };
-
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    };
-  }, []);
-
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-        return;
-      }
-
-      window.sessionStorage.setItem(FULLSCREEN_INTENT_KEY, '1');
-      await document.documentElement.requestFullscreen();
-    } catch {
-      // Fullscreen is best-effort on mobile browsers.
-    }
-  };
+  const previewName = playerName.trim() || 'your-name';
+  const playerAccent = getPlayerAccent(previewName);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -79,11 +48,19 @@ export default function HomePage() {
             />
             <button type="submit">Enter the room</button>
           </div>
+          <div
+            className="player-color-preview"
+            style={{
+              borderColor: getPlayerAccentTint(previewName, 0.38),
+              background: getPlayerAccentTint(previewName, 0.14),
+              color: playerAccent
+            }}
+          >
+            <span className="player-color-dot" style={{ background: playerAccent, boxShadow: `0 0 18px ${playerAccent}` }} />
+            Your runner colour
+          </div>
         </form>
         <div className="home-actions">
-          <button type="button" onClick={toggleFullscreen}>
-            {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-          </button>
           <Link href="/leaderboard">View leaderboard</Link>
         </div>
       </section>

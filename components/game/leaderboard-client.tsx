@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { LeaderboardEntry } from '@/components/game/types';
 import { formatDuration } from '@/lib/format';
+import { getPlayerAccent } from '@/lib/player-colors';
 
 export default function LeaderboardClient() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
@@ -70,16 +71,25 @@ export default function LeaderboardClient() {
               </tr>
             </thead>
             <tbody>
-              {entries.map((entry, index) => (
-                <tr key={entry.id}>
-                  <td>{index + 1}</td>
-                  <td>{entry.playerName}</td>
-                  <td>{formatDuration(entry.durationMs)}</td>
-                  <td>{entry.score}</td>
-                  <td>{entry.hintsUsed}</td>
-                  <td>{entry.mistakes}</td>
-                </tr>
-              ))}
+              {entries.map((entry, index) => {
+                const playerAccent = getPlayerAccent(entry.playerName);
+
+                return (
+                  <tr key={entry.id}>
+                    <td>{index + 1}</td>
+                    <td>
+                      <span className="leaderboard-player">
+                        <span className="player-color-dot" style={{ background: playerAccent, boxShadow: `0 0 18px ${playerAccent}` }} />
+                        {entry.playerName}
+                      </span>
+                    </td>
+                    <td>{formatDuration(entry.durationMs)}</td>
+                    <td>{entry.score}</td>
+                    <td>{entry.hintsUsed}</td>
+                    <td>{entry.mistakes}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

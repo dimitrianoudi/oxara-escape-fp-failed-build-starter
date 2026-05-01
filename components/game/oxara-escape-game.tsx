@@ -9,6 +9,7 @@ import { puzzles, type PuzzleId } from '@/components/game/puzzles';
 import type { LeaderboardEntry, PresenceEntry, RoomId } from '@/components/game/types';
 import { useGameAudio } from '@/components/game/use-game-audio';
 import { formatDuration } from '@/lib/format';
+import { getPlayerAccent, getPlayerAccentTint } from '@/lib/player-colors';
 
 type GameProps = {
   playerName: string;
@@ -64,7 +65,7 @@ const ROOM_SPACING = 30;
 const PLAYER_SPEED = 10.4;
 const PLAYER_RENDER_SYNC_MS = 24;
 const PRESENCE_SYNC_MS = 800;
-const FULLSCREEN_INTENT_KEY = 'oxara-prefer-fullscreen';
+const RUN_TIME_LIMIT_MS = 10 * 60 * 1000;
 const FINAL_GATE_OFFSET_X = 3.1;
 const FINAL_GATE_RADIUS = 3.3;
 const ROOM_LAYOUT: Array<Omit<RoomConfig, 'centerX'>> = [
@@ -189,18 +190,6 @@ const CELEBRATION_LOGOS = [
   { baseX: FINAL_ROOM_CENTER_X + 0.4, baseY: 6.1, baseZ: -5.8, color: '#a855f7', scale: 1.08, bounce: 1.4, drift: 1.04, spin: 0.76, phase: 3.1 },
   { baseX: FINAL_ROOM_CENTER_X - 4.6, baseY: 5.8, baseZ: 1.8, color: '#f97316', scale: 0.9, bounce: 1.22, drift: 0.78, spin: 0.98, phase: 3.8 }
 ];
-
-function getPlayerHue(playerName: string) {
-  return Array.from(playerName.toLowerCase()).reduce((total, char, index) => total + char.charCodeAt(0) * (index + 17), 0) % 360;
-}
-
-function getPlayerAccent(playerName: string) {
-  return `hsl(${getPlayerHue(playerName)}, 82%, 60%)`;
-}
-
-function getPlayerAccentTint(playerName: string, alpha: number) {
-  return `hsla(${getPlayerHue(playerName)}, 82%, 60%, ${alpha})`;
-}
 
 function createRunId() {
   const cryptoObject = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
@@ -464,6 +453,8 @@ function getDoorLabel(index: number) {
 
 export default function OxaraEscapeGame({ playerName }: GameProps) {
   const audio = useGameAudio();
+  const playerAccent = useMemo(() => getPlayerAccent(playerName), [playerName]);
+  const playerAccentTint = useMemo(() => getPlayerAccentTint(playerName, 0.18), [playerName]);
   const [gameState, setGameState] = useState<GameState>(initialState);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
@@ -475,6 +466,7 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
   const [, setSubmissionError] = useState<string | null>(null);
   const [submittedEntry, setSubmittedEntry] = useState<LeaderboardEntry | null>(null);
   const [winnerAnnouncement, setWinnerAnnouncement] = useState<string | null>(null);
+  const [timedOut, setTimedOut] = useState(false);
   const [celebrationActive, setCelebrationActive] = useState(false);
   const [didWinRun, setDidWinRun] = useState<boolean | null>(null);
   const [, setActivityFeed] = useState<FeedEntry[]>(launchFeed);
@@ -807,18 +799,19 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
     }
 
     const terminalTime = finishedAt ?? now;
-    return Math.max(0, terminalTime - startedAt);
+    return Math.min(RUN_TIME_LIMIT_MS, Math.max(0, terminalTime - startedAt));
   }, [finishedAt, gameStarted, now, startedAt]);
+  const timeRemainingMs = Math.max(0, RUN_TIME_LIMIT_MS - durationMs);
+  const timerLabel = gameState.runCompleted && submittedEntry ? 'Finish time' : 'Time left';
+  const timerValue = gameState.runCompleted && submittedEntry ? formatDuration(submittedEntry.durationMs) : formatDuration(timeRemainingMs);
 
   const interactionTarget = useMemo(() => {
-    if (!gameStarted || gameState.activePuzzleId || gameState.runCompleted || gameState.finishing) {
+    if (!gameStarted || timeRemainingMs <= 0 || gameState.activePuzzleId || gameState.runCompleted || gameState.finishing) {
       return null;
     }
 
     return getInteractionTarget(playerPosition, currentRoom, gameState.solvedIds);
-  }, [currentRoom, gameStarted, gameState.activePuzzleId, gameState.finishing, gameState.runCompleted, gameState.solvedIds, playerPosition]);
-
-  const resolvedRooms = useMemo(() => getResolvedRooms(gameState.solvedIds, gameState.runCompleted), [gameState.runCompleted, gameState.solvedIds]);
+  }, [currentRoom, gameStarted, gameState.activePuzzleId, gameState.finishing, gameState.runCompleted, gameState.solvedIds, playerPosition, timeRemainingMs]);
 
   const visiblePresenceEntries = useMemo(() => {
     if (!gameStarted) {
@@ -895,23 +888,12 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
     setIntroSequenceRunning(true);
     setSubmissionError(null);
     setWinnerAnnouncement(null);
+    setTimedOut(false);
     setCelebrationActive(false);
     setDidWinRun(null);
     finishTriggeredRef.current = false;
 
     try {
-      const shouldPromoteCanvasFullscreen = window.sessionStorage.getItem(FULLSCREEN_INTENT_KEY) === '1';
-
-      if (shouldPromoteCanvasFullscreen && canvasPanelRef.current && document.fullscreenElement !== canvasPanelRef.current) {
-        try {
-          await canvasPanelRef.current.requestFullscreen();
-        } catch {
-          // If fullscreen transfer fails, continue launching the run.
-        } finally {
-          window.sessionStorage.removeItem(FULLSCREEN_INTENT_KEY);
-        }
-      }
-
       await audio.unlock();
       audio.playIntroLoop();
       audio.speak('O - X - A - R - A', { useAlternateVoice: true, rate: 0.78, pitch: 1.24 });
@@ -928,6 +910,8 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
       const launchTime = Date.now();
       setGameStarted(true);
       setStartedAt(launchTime);
+      setFinishedAt(null);
+      setSubmittedEntry(null);
       setNow(launchTime);
       playerPositionRef.current = START_POSITION;
       renderedPlayerPositionRef.current = START_POSITION;
@@ -946,7 +930,7 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
   };
 
   const openPuzzle = (puzzleId: PuzzleId) => {
-    if (!gameStarted || gameState.runCompleted || gameState.finishing) {
+    if (!gameStarted || timeRemainingMs <= 0 || gameState.runCompleted || gameState.finishing) {
       return;
     }
 
@@ -964,6 +948,28 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
     void audio.playTyping();
     pushFeed({ level: 'info', text: `${puzzle.systemLabel.toLowerCase()} terminal engaged` });
   };
+
+  useEffect(() => {
+    if (!gameStarted || !startedAt || gameState.runCompleted || gameState.finishing || timeRemainingMs > 0) {
+      return;
+    }
+
+    const timeoutAt = startedAt + RUN_TIME_LIMIT_MS;
+    setFinishedAt(timeoutAt);
+    setTimedOut(true);
+    setWinnerAnnouncement('Time is up. The failed build locked the release gate.');
+    setCelebrationActive(true);
+    setDidWinRun(false);
+    setGameState((current) => ({
+      ...current,
+      activePuzzleId: null,
+      runCompleted: true,
+      finishing: false
+    }));
+    pushFeed({ level: 'warn', text: 'time limit expired; run ended before the release gate opened' });
+    audio.speak('Time is up. The failed build remains unresolved.', { rate: 0.94, pitch: 0.94 });
+    void audio.playWrong();
+  }, [audio, gameStarted, gameState.finishing, gameState.runCompleted, startedAt, timeRemainingMs]);
 
   const closePuzzle = () => {
     setShowHint(false);
@@ -989,7 +995,7 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
   };
 
   const handleAnswer = (optionIndex: number) => {
-    if (!activePuzzle) {
+    if (!activePuzzle || timeRemainingMs <= 0) {
       return;
     }
 
@@ -1065,7 +1071,7 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
   };
 
   const handleFinish = async () => {
-    if (!doorUnlocked || gameState.runCompleted || gameState.finishing || !startedAt) {
+    if (!doorUnlocked || timeRemainingMs <= 0 || gameState.runCompleted || gameState.finishing || !startedAt) {
       return;
     }
 
@@ -1158,13 +1164,14 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
       gameState.finishing ||
       gameState.runCompleted ||
       finishTriggeredRef.current ||
+      timeRemainingMs <= 0 ||
       !isAtReleaseGate(playerPosition, currentRoom, doorUnlocked)
     ) {
       return;
     }
 
     void handleFinish();
-  }, [currentRoom, doorUnlocked, gameStarted, gameState.activePuzzleId, gameState.finishing, gameState.runCompleted, handleFinish, playerPosition]);
+  }, [currentRoom, doorUnlocked, gameStarted, gameState.activePuzzleId, gameState.finishing, gameState.runCompleted, handleFinish, playerPosition, timeRemainingMs]);
 
   return (
     <section className="game-shell">
@@ -1173,16 +1180,6 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
           <button type="button" className="canvas-toolbar-button" onClick={toggleFullscreen}>
             {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
           </button>
-        </div>
-        <div className="canvas-callout left">
-          <span className="eyebrow">Movement</span>
-          <p>
-            <span className="hotkey">WASD</span> or <span className="hotkey">Arrows</span> to walk; <span className="hotkey">E</span> repairs puzzle terminals.
-          </p>
-        </div>
-        <div className="canvas-callout right">
-          <span className="eyebrow">Current room</span>
-          <p>{ROOM_CONFIGS.find((room) => room.id === currentRoom)?.title}</p>
         </div>
         {roomTransition ? (
           <div className="room-transition-banner">
@@ -1227,6 +1224,7 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
           <div className="overlay">
             <div className="modal-card intro-card">
               <h3 className="intro-title">ESCAPE THE FP FAILED BUILD</h3>
+              <p className="intro-copy">You have 10 minutes to repair every room and reach the release gate.</p>
               <div className="modal-actions">
                 <button type="button" onClick={launchMission} disabled={introSequenceRunning}>
                   {introSequenceRunning ? 'Initializing...' : 'Launch room'}
@@ -1246,8 +1244,15 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
           <div className="winner-overlay">
             <div className={`winner-card ${didWinRun ? 'is-winner' : 'is-finish'}`}>
               <strong>{winnerAnnouncement}</strong>
-              <p>{submittedEntry ? `Run saved in ${formatDuration(submittedEntry.durationMs)}.` : 'Saving your run and opening the celebration gate...'}</p>
+              <p>
+                {timedOut
+                  ? 'The 10-minute limit expired before the run was completed.'
+                  : submittedEntry
+                    ? `Run saved in ${formatDuration(submittedEntry.durationMs)}.`
+                    : 'Saving your run and opening the celebration gate...'}
+              </p>
               <div className="footer-actions winner-actions">
+                {timedOut ? <Link href="/">Back to lobby</Link> : null}
                 <Link href="/leaderboard">View leaderboard</Link>
               </div>
             </div>
@@ -1285,48 +1290,18 @@ export default function OxaraEscapeGame({ playerName }: GameProps) {
       <div className="hud-panel">
         <div className="hud-section">
           <span className="eyebrow">Active runner</span>
-          <h2>{playerName}</h2>
+          <div className="active-runner-card" style={{ borderColor: playerAccent, background: playerAccentTint }}>
+            <span className="player-color-dot" style={{ background: playerAccent, boxShadow: `0 0 18px ${playerAccent}` }} />
+            <h2>{playerName}</h2>
+          </div>
           <div className="stat-grid">
-            <StatCard label="Time" value={formatDuration(submittedEntry?.durationMs ?? durationMs)} />
+            <StatCard label={timerLabel} value={timerValue} />
             <StatCard label="Score" value={String(score)} />
             <StatCard label="Solved" value={`${gameState.solvedIds.length}/${puzzles.length}`} />
             <StatCard label="Room" value={ROOM_CONFIGS.find((room) => room.id === currentRoom)?.title ?? currentRoom} />
           </div>
         </div>
 
-        <div className="hud-section">
-          <span className="eyebrow">Live 3D map</span>
-          <MapOverview
-            playerName={playerName}
-            currentRoom={currentRoom}
-            resolvedRooms={resolvedRooms}
-            presenceEntries={visiblePresenceEntries}
-          />
-        </div>
-
-        <div className="hud-section">
-          <span className="eyebrow">Room progress</span>
-          <div className="room-status-list">
-            {ROOM_CONFIGS.map((room) => {
-              const isResolved = resolvedRooms.has(room.id) || (room.id === 'final' && doorUnlocked);
-              const isCurrent = room.id === currentRoom;
-              const occupants = visiblePresenceEntries.filter((entry) => entry.currentRoom === room.id);
-
-              return (
-                <div key={room.id} className={`room-status-card ${isResolved ? 'resolved' : ''} ${isCurrent ? 'current' : ''}`}>
-                  <div>
-                    <strong>{room.title}</strong>
-                    <span>{room.subtitle}</span>
-                  </div>
-                  <div className="room-status-meta">
-                    <span className={`room-badge ${isResolved ? 'resolved' : ''}`}>{isResolved ? 'Resolved' : 'Pending'}</span>
-                    <span className={`room-badge ${isCurrent ? 'current' : ''}`}>{isCurrent ? 'You are here' : `${occupants.length} active`}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -1410,7 +1385,7 @@ function Scene({ playerName, playerPosition, currentRoom, solvedIds, activePuzzl
       <ReleaseDoor unlocked={doorUnlocked} finishing={finishing} completed={runCompleted} position={[RELEASE_DOOR_X, 0.25, RELEASE_DOOR_Z]} />
       {celebrating ? <VictoryCelebration /> : null}
 
-      <PlayerAvatar position={playerPosition} color={getPlayerAccent(playerName)} />
+      <PlayerAvatar position={playerPosition} color={getPlayerAccent(playerName)} label={playerName} />
       <PresenceMarkers entries={presenceEntries} selfName={playerName} />
     </group>
   );
@@ -1926,9 +1901,11 @@ function AvatarBody({ color, label }: { color: string; label?: string }) {
         <meshStandardMaterial color="#f8fafc" />
       </mesh>
       {label ? (
-        <Text fontSize={0.13} position={[0, 1.75, 0]} color="#f8fafc" anchorX="center" anchorY="middle">
-          {label}
-        </Text>
+        <Html position={[0, 2.02, 0]} center transform sprite distanceFactor={7}>
+          <div className="player-nameplate" style={{ borderColor: color, boxShadow: `0 0 18px ${color}` }}>
+            {label}
+          </div>
+        </Html>
       ) : null}
     </>
   );
